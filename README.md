@@ -117,7 +117,7 @@ We built a **Gradio** dashboard to visualise:
 - Interactive map with H3 cells (optional)
 - Patrol unit allocation
 
-![Dashboard](images/1.png)
+![Dashboard](theme1/images/1.png)
 
 ## Key Takeaways
 
