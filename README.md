@@ -129,23 +129,28 @@ We built a **Gradio** dashboard to visualise:
 ---
 
 gridlock/
-├── data/
-│   └── jan2may_police_violations.csv
-├── notebooks/
-│   └── eda.ipynb
-├── src/
-│   ├── feature_engineering.py
-│   ├── model_training.py
-│   ├── enforcement_prioritization.py
-│   └── dashboard.py
-├── outputs/
-│   ├── ranked_hotspots_holdout.csv
-│   └── patrol_deployment_plan.csv
-├── images/
-│   ├── 1.png
-│   ├── 2.png
-│   └── 3.png
+├── data/ # Raw violation data (ignored in Git)
+│ └── jan2may_police_violations.csv
+├── notebooks/ # Jupyter notebooks for EDA and experimentation
+│ └── eda.ipynb
+├── src/ # Production-ready Python modules
+│ ├── feature_engineering.py
+│ ├── model_training.py
+│ ├── enforcement_prioritization.py
+│ └── dashboard.py
+├── outputs/ # Generated outputs (ignored in Git)
+│ ├── ranked_hotspots_holdout.csv
+│ └── patrol_deployment_plan.csv
+├── images/ # Screenshots and visual assets
+│ ├── 1.png
+│ ├── 2.png
+│ └── 3.png
+├── figures/ # Model performance plots (optional)
+│ ├── stage1_shap_summary.png
+│ ├── stage2_shap_summary.png
+│ └── ...
 ├── .gitignore
 └── README.md
+
 
 ---
