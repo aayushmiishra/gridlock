@@ -71,7 +71,7 @@ All rolling features are computed **using only past data** (`.shift(1)`) to prev
 
 Here are the top 10 predicted hotspots for the holdout period (actual vs predicted counts):
 
-![Ranked Hotspots](images/2.png)
+![Ranked Hotspots](theme1/images/2.png)
 
 | H3 Cell | Actual Violations | Predicted Violations | Police Station |
 |---------|-------------------|----------------------|----------------|
@@ -92,7 +92,7 @@ Here are the top 10 predicted hotspots for the holdout period (actual vs predict
 
 Using a **greedy allocation algorithm** with spatial awareness (one unit per police station to avoid redundancy), we assign 8 units:
 
-![Patrol Plan](images/3.png)
+![Patrol Plan](theme1/images/3.png)
 
 | Unit | H3 Cell | Police Station | Predicted Score | Peak Hours |
 |------|---------|----------------|-----------------|------------|
@@ -128,29 +128,4 @@ We built a **Gradio** dashboard to visualise:
 
 ---
 
-gridlock/
-├── data/ # Raw violation data (ignored in Git)
-│ └── jan2may_police_violations.csv
-├── notebooks/ # Jupyter notebooks for EDA and experimentation
-│ └── eda.ipynb
-├── src/ # Production-ready Python modules
-│ ├── feature_engineering.py
-│ ├── model_training.py
-│ ├── enforcement_prioritization.py
-│ └── dashboard.py
-├── outputs/ # Generated outputs (ignored in Git)
-│ ├── ranked_hotspots_holdout.csv
-│ └── patrol_deployment_plan.csv
-├── images/ # Screenshots and visual assets
-│ ├── 1.png
-│ ├── 2.png
-│ └── 3.png
-├── figures/ # Model performance plots (optional)
-│ ├── stage1_shap_summary.png
-│ ├── stage2_shap_summary.png
-│ └── ...
-├── .gitignore
-└── README.md
 
-
----
