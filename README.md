@@ -128,22 +128,24 @@ We built a **Gradio** dashboard to visualise:
 
 ---
 
-## 📁 Repository Structure
-
+gridlock/
 ├── data/
-│ └── jan2may_police_violations.csv
+│   └── jan2may_police_violations.csv
 ├── notebooks/
-│ └── eda.ipynb
+│   └── eda.ipynb
 ├── src/
-│ ├── feature_engineering.py
-│ ├── model_training.py
-│ ├── enforcement_prioritization.py
-│ └── dashboard.py
+│   ├── feature_engineering.py
+│   ├── model_training.py
+│   ├── enforcement_prioritization.py
+│   └── dashboard.py
 ├── outputs/
-│ ├── ranked_hotspots_holdout.csv
-│ └── patrol_deployment_plan.csv
+│   ├── ranked_hotspots_holdout.csv
+│   └── patrol_deployment_plan.csv
 ├── images/
-│ ├── 1.png
-│ ├── 2.png
-│ └── 3.png
+│   ├── 1.png
+│   ├── 2.png
+│   └── 3.png
+├── .gitignore
 └── README.md
+
+---
