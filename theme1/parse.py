@@ -1,7 +1,19 @@
 import numpy as np
 import pandas as pd
 import h3
-df = pd.read_csv('jan2may_police_violations.csv')
+import os
+script_dir = os.path.dirname(os.path.abspath(__file__)) if '__file__' in locals() else '.'
+possible_paths = [
+    os.path.join(script_dir, 'jan2may_police_violations.csv'),
+    os.path.join(script_dir, 'gridlock', 'theme1', 'jan2may_police_violations.csv'),
+    os.path.join(script_dir, 'theme1', 'jan2may_police_violations.csv'),
+    os.path.join('gridlock', 'theme1', 'jan2may_police_violations.csv'),
+    os.path.join('theme1', 'jan2may_police_violations.csv'),
+]
+csv_path = next((p for p in possible_paths if os.path.exists(p)), None)
+if csv_path is None:
+    raise FileNotFoundError("Could not find jan2may_police_violations.csv in any of the expected locations.")
+df = pd.read_csv(csv_path)
 
 
 # def parse_list(x):

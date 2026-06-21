@@ -181,7 +181,18 @@ def analyze_validation_status(df, output_path='theme1/validation_status_analysis
     print(f"Validation status analysis saved to {output_path}")
 
 def main():
-    csv_path = 'theme1/jan2may_police_violations.csv'
+    script_dir = os.path.dirname(os.path.abspath(__file__)) if '__file__' in locals() else '.'
+    possible_paths = [
+        os.path.join(script_dir, 'jan2may_police_violations.csv'),
+        os.path.join(script_dir, 'gridlock', 'theme1', 'jan2may_police_violations.csv'),
+        os.path.join(script_dir, 'theme1', 'jan2may_police_violations.csv'),
+        os.path.join('gridlock', 'theme1', 'jan2may_police_violations.csv'),
+        os.path.join('theme1', 'jan2may_police_violations.csv'),
+    ]
+    csv_path = next((p for p in possible_paths if os.path.exists(p)), None)
+    if csv_path is None:
+        raise FileNotFoundError("Could not find jan2may_police_violations.csv in any of the expected locations.")
+        
     print(f"Loading data from {csv_path}...")
     df = pd.read_csv(csv_path)
     
