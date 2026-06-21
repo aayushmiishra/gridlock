@@ -4,7 +4,7 @@ readme_content = """# 🚦 Gridlock – Smart Congestion & Patrol Optimization
 
 An AI-driven enforcement prioritization system that predicts traffic violation hotspots and converts them into actionable patrol schedules for police departments.  
 
-![Dashboard](images/1.png)  
+![Dashboard](theme1/images/1.png)
 *Interactive dashboard showing real‑time rankings and patrol allocation.*
 
 ---
