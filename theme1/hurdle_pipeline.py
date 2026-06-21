@@ -77,8 +77,7 @@ assert n_id_duplicates == 0, "Duplicate IDs detected!"
 lat_min, lat_max = 12.75, 13.35
 lng_min, lng_max = 77.35, 77.85
 
-out_of_bounds = ((df['latitude'] < lat_min) | (df['latitude'] > lat_max) |
-                 (df['longitude'] < lng_min) | (df['longitude'] > lng_max)).sum()
+out_of_bounds = ((df['latitude'] < lat_min) | (df['latitude'] > lat_max) | (df['longitude'] < lng_min) | (df['longitude'] > lng_max)).sum()
 print(f"[Verification 2] Out-of-bounds coordinates (outside Bengaluru metro): {out_of_bounds}")
 print(f"[Verification 2] Latitude range: {df['latitude'].min():.4f} to {df['latitude'].max():.4f}")
 print(f"[Verification 2] Longitude range: {df['longitude'].min():.4f} to {df['longitude'].max():.4f}")
