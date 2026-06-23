@@ -15,7 +15,7 @@ Follow these steps to set up and run the project locally.
 Make sure you have [uv](https://github.com/astral-sh/uv) installed for fast virtual environment and dependency management.
 
 ### 1. Extract and Navigate
-Extract the contents of the submission ZIP file and navigate into the project directory:
+Extract the contents of the submission ZIP file or clone the repository and navigate into the project directory:
 ```bash
 cd gridlock
 ```
