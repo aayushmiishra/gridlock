@@ -7,6 +7,58 @@ An AI-driven enforcement prioritization system that predicts traffic violation h
 
 ---
 
+## ⚡ Quick Start & Run Instructions
+
+Follow these steps to set up and run the project locally.
+
+### Prerequisites
+Make sure you have [uv](https://github.com/astral-sh/uv) installed for fast virtual environment and dependency management.
+
+### 1. Extract and Navigate
+Extract the contents of the submission ZIP file and navigate into the project directory:
+```bash
+cd gridlock
+```
+
+### 2. Set Up Virtual Environment & Install Dependencies
+Create a virtual environment, activate it, and install the required dependencies from `theme1/pyproject.toml` using `uv`:
+```bash
+# Create the virtual environment
+uv venv
+
+# Activate the virtual environment
+# Windows (PowerShell)
+.venv\Scripts\activate
+# macOS/Linux
+source .venv/bin/activate
+
+# Install dependencies from theme1/pyproject.toml
+uv pip install ./theme1
+```
+
+### 3. Ensure Dataset
+Place the `jan2may_police_violations.csv` dataset in the `theme1/` directory.
+
+### 4. Run the Machine Learning Pipeline
+You can run the full spatial hurdle pipeline (data loading, preprocessing, model training, evaluation, and SHAP explainability) either via Python script or Jupyter Notebook:
+- **As a Python Script:**
+  ```bash
+  python theme1/hurdle_pipeline.py
+  ```
+- **Through Jupyter Notebook:**
+  Open and run all cells in [theme1/hurdle_pipeline.ipynb].
+
+This will generate the final ranked hotspots list at `theme1/ranked_hotspots_holdout.csv`.
+
+### 5. Launch the Dashboard
+Run the interactive Gradio dashboard to visualize maps, hotspots, and live patrol allocation:
+```bash
+python theme1/app.py
+```
+After launching, open the URL printed in the terminal (usually `http://127.0.0.1:7860`) in your web browser.
+
+---
+
 ## The Problem
 
 Traffic authorities struggle to allocate limited patrol units effectively.  
@@ -195,16 +247,16 @@ We built a **Gradio** dashboard to visualise:
 ## Repository Structure
 gridlock/
 ├── theme1/
-│ ├── feature_engineering.py # Feature creation and preprocessing
-│ ├── model_training.py # Stage 1 and Stage 2 training
-│ ├── hurdle_pipeline.py # Full pipeline orchestration
-│ ├── hotspot_detection.py # H3 aggregation and ranking
-│ ├── gradio.py # Interactive dashboard
-│ ├── parse.py # Data parsing utilities
-│ ├── images/ # Screenshots for README
-│ └── *.ipynb # Jupyter notebooks for EDA
-├── .gitignore # Excludes .venv/, backup/, *.csv, catboost_info/
-└── README.md # This file
+│   ├── feature_engineering.py     # Feature creation and preprocessing
+│   ├── hurdle_pipeline.py         # Full pipeline orchestration
+│   ├── hotspot_detection.py       # H3 aggregation and ranking
+│   ├── app.py                     # Interactive Gradio dashboard
+│   ├── parse.py                   # Data parsing utilities
+│   ├── pyproject.toml             # Dependency configurations
+│   ├── images/                    # Screenshots for README
+│   └── *.ipynb                    # Jupyter notebooks (hurdle_pipeline.ipynb, eda.ipynb)
+├── .gitignore                     # Excludes .venv/, backup/, *.csv, catboost_info/
+└── README.md                      # This file
 
 
 
@@ -218,24 +270,4 @@ gridlock/
 - The final **patrol plan** turns a black‑box ranking into an actionable, resource‑aware schedule with peak‑hour guidance.
 - **Gradio dashboard** makes the system accessible to non‑technical stakeholders with live re‑runs.
 
----
 
-## How to Run
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/aayushmiishra/gridlock.git
-   cd gridlock
-
-2. Set up virtual environment
-   bash
-   python -m venv .venv
-   .venv\Scripts\activate   # Windows
-   pip install -r requirements.txt
-
-3. Ensure jan2may_police_violations.csv is in backup/ or theme1/
-4. Run the pipeline
-   python theme1/hurdle_pipeline.py
-
-5.Launch the dashboard
-  python theme1/app.py
