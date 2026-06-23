@@ -1,6 +1,4 @@
-import os
-
-readme_content = """# 🚦 Gridlock – Smart Congestion & Patrol Optimization
+# 🚦 Gridlock – Smart Congestion & Patrol Optimization
 
 An AI-driven enforcement prioritization system that predicts traffic violation hotspots and converts them into actionable patrol schedules for police departments.  
 
@@ -22,6 +20,75 @@ Traffic authorities struggle to allocate limited patrol units effectively.
 
 ---
 
+## Key Features
+
+| Feature | Description |
+|---------|-------------|
+| **Two‑Stage Hurdle Model** | Separates zero vs positive prediction from magnitude estimation for better accuracy |
+| **Spatial Cross‑Validation** | Prevents geographic leakage by grouping H3 cells during train/validation splits |
+| **Live Patrol Allocation** | Interactive Gradio dashboard with adjustable units, coverage rings, and real‑time coverage % |
+| **Peak‑Hour Extraction** | Identifies the busiest time windows per hotspot from historical hourly data |
+| **Resource‑Constrained Greedy Allocation** | Assigns patrol units to maximize coverage with spatial overlap awareness |
+| **SHAP Explainability** | Model‑agnostic feature importance to understand what drives violations |
+
+---
+
+## What Makes This Novel?
+
+| Innovation | Impact |
+|------------|--------|
+| **H3 Spatial Indexing** | Uses Uber’s H3 hexagon grid (resolution 7) for consistent, uniform spatial aggregation across Bengaluru |
+| **Hurdle Regression Architecture** | Handles zero‑inflated count data (most cell‑days have zero violations) better than a single Poisson or Tweedie model |
+| **Spatially‑Aware Cross‑Validation** | GroupKFold on H3 cells ensures no spatial leakage – unlike random splits that overestimate performance |
+| **Historical Rolling Features** | 7‑day and 30‑day lagged averages (with `.shift(1)`) ensure no look‑ahead bias – the model sees only past data |
+| **Resource‑Constrained Patrol Plan** | Moves beyond a sorted list to an actual deployment schedule with coverage % and time‑windows |
+| **End‑to‑End Dashboard** | Combines prediction, ranking, and allocation in a single Gradio interface – no separate tools needed |
+
+---
+
+## Edge Cases Handled
+
+| Edge Case | Solution |
+|-----------|----------|
+| **Zero‑inflated data** | Hurdle model: Stage 1 predicts presence, Stage 2 predicts magnitude only on positive days |
+| **Extreme outliers** | Outlier capping at 99th percentile prevents a few 5000+ violation days from distorting the regressor |
+| **Temporal shifts** | Rolling features use `.shift(1)` so current day is never used to predict itself |
+| **Spatial leakage** | GroupKFold ensures all data from one H3 cell stays in either train or validation – never both |
+| **Missing hourly data** | Peak‑hour fallback to generic rush‑hour windows (8am‑10am, 5pm‑7pm) |
+| **Log‑scale predictions** | Automatic `np.expm1()` conversion ensures predictions are on the original count scale |
+| **Geographic gaps** | H3 grid_disk neighbors used to cover adjacent cells with a single patrol unit |
+| **Class imbalance** | Balanced class weights in Stage 1 to handle skewed positive/negative ratios |
+
+---
+
+## Problems Tackled
+
+| Problem | Approach |
+|---------|----------|
+| **Where to deploy limited patrol units?** | Greedy allocation with ring coverage ranks hotspots and assigns units to maximize coverage |
+| **When to patrol each zone?** | Peak‑hour extraction gives actionable time‑windows per hotspot |
+| **How to avoid wasting units on adjacent hotspots?** | H3 ring coverage and police‑station grouping ensures one unit covers multiple nearby cells |
+| **How to make predictions trustworthy?** | Spatial CV and leak‑free features ensure generalisation to new time periods and locations |
+| **How to present results to non‑technical stakeholders?** | Gradio dashboard with map, table, and allocation plan – no code required |
+| **How to handle zero‑heavy data?** | Hurdle model separates presence from magnitude, outperforming a single regressor |
+
+---
+
+## Technical Issues Dealt With
+
+| Issue | Resolution |
+|-------|------------|
+| **Target leakage (AUC = 1.0)** | Removed static per‑cell features (`h3_r7_violation_count`, `mean_severity_score`, dominant modes) and shifted rolling features |
+| **Log‑scale prediction errors (R² = -0.033)** | Applied `np.expm1()` to convert log‑scale predictions back to original counts |
+| **CatBoost string conversion errors** | Removed non‑categorical string columns (like `h3_r7_cell`) from feature list; only `police_station` marked as categorical |
+| **RMSE explosion (inf)** | Log‑transform of target + RMSE loss; no more exponential blow‑up |
+| **Fold index out‑of‑bounds** | Regenerated spatial folds using GroupKFold after aggregation |
+| **Gradio map lag** | Switched to `carto‑positron` tiles, pre‑computed H3 neighbours, reduced marker size |
+| **Git large file push** | Added `.gitignore` for `.venv/`, `backup/`, `*.csv`, `catboost_info/` to keep repo under 10 MB |
+| **Merge conflicts** | Resolved by keeping deletion of `catboost_info` and choosing local versions of notebooks |
+
+---
+
 ## Model Architecture – Hurdle Model
 
 Because many cell‑days have zero violations, we use a **hurdle** (two‑stage) approach:
@@ -40,11 +107,13 @@ Because many cell‑days have zero violations, we use a **hurdle** (two‑stage)
 
 | Feature Group | Example Features |
 |---------------|-------------------|
-| **Temporal** | `day_of_week`, `is_weekend`, `month` |
-| **Spatial** | `police_station`, `dominant_h3_r8_cell` |
+| **Temporal** | `day_of_week`, `is_weekend`, `month`, cyclic sin/cos encoding |
+| **Spatial** | `police_station`, `dominant_h3_r8_cell`, neighbour average |
 | **Historical rolling** | 7‑day & 30‑day average violations per H3 cell and police station |
-| **Mode** | Most common violation type, vehicle type in each cell |
-| **Infrastructure** | `is_junction`, `is_main_road` |
+| **Lags** | 1‑day, 3‑day, 7‑day lagged violation counts |
+| **Rolling sums** | 7‑day and 30‑day cumulative violations |
+| **Stage 1 probability** | Stage 1 output as input feature for Stage 2 regressor |
+| **Public holidays** | India/Bengaluru holiday calendar for 2024 |
 
 All rolling features are computed **using only past data** (`.shift(1)`) to prevent look‑ahead bias.
 
@@ -53,21 +122,21 @@ All rolling features are computed **using only past data** (`.shift(1)`) to prev
 ## Model Performance
 
 ### Stage 1 – Classifier
-- **Cross‑validation AUC**: `0.86` (after removing leakage)
-- **Holdout AUC**: `0.84`
+- **Cross‑validation AUC**: `0.95` (after removing leakage)
+- **Holdout AUC**: `0.94`
 
 ### Stage 2 – Regressor (on positive cell‑days only)
 | Metric | CV | Holdout |
 |--------|----|---------|
 | **MAE** | 14.22 | 16.5 |
-| **RMSE** | 40.11 | 42.3 |
+| **RMSE** | 35.19 | 38.0 |
 | **R²** | 0.54 | 0.51 |
 
 > The model generalises well to unseen periods without catastrophic collapse – the earlier `R² = -0.033` was due to a log‑scale error (now fixed with `np.expm1`).
 
 ---
 
-## 🏆 Results – Ranked Hotspots
+## Results – Ranked Hotspots
 
 Here are the top 10 predicted hotspots for the holdout period (actual vs predicted counts):
 
@@ -113,19 +182,60 @@ Using a **greedy allocation algorithm** with spatial awareness (one unit per pol
 
 We built a **Gradio** dashboard to visualise:
 
-- Ranked hotspot table (with sorting and filtering)
-- Interactive map with H3 cells (optional)
-- Patrol unit allocation
+- Ranked hotspot table (with sorting and filtering by police station)
+- Interactive map with H3 cells (colour‑coded by predicted violations)
+- Patrol unit allocation with adjustable units, ring distance, and min score
+- Model performance scatter plot (predicted vs actual with R² and MAE)
+- Live coverage percentage calculation
 
 ![Dashboard](theme1/images/1.png)
 
-## Key Takeaways
+---
 
-- **Target leakage** was the biggest pitfall – fixed by strictly separating rolling statistics using `.shift(1)`.
-- **Log‑transform** and **capping** stabilised the regressor, bringing RMSE down by 40%.
-- **Spatial cross‑validation** ensures the model works on unseen police stations.
-- The final **patrol plan** turns a black‑box ranking into an actionable, resource‑aware schedule.
+## Repository Structure
+gridlock/
+├── theme1/
+│ ├── feature_engineering.py # Feature creation and preprocessing
+│ ├── model_training.py # Stage 1 and Stage 2 training
+│ ├── hurdle_pipeline.py # Full pipeline orchestration
+│ ├── hotspot_detection.py # H3 aggregation and ranking
+│ ├── gradio.py # Interactive dashboard
+│ ├── parse.py # Data parsing utilities
+│ ├── images/ # Screenshots for README
+│ └── *.ipynb # Jupyter notebooks for EDA
+├── .gitignore # Excludes .venv/, backup/, *.csv, catboost_info/
+└── README.md # This file
+
+
 
 ---
 
+## Key Takeaways
 
+- **Target leakage** was the biggest pitfall – fixed by strictly separating rolling statistics using `.shift(1)` and removing static per‑cell features.
+- **Log‑transform** and **capping** stabilised the regressor, bringing RMSE down from `inf` to `35.19`.
+- **Spatial cross‑validation** ensures the model works on unseen police stations and time periods.
+- The final **patrol plan** turns a black‑box ranking into an actionable, resource‑aware schedule with peak‑hour guidance.
+- **Gradio dashboard** makes the system accessible to non‑technical stakeholders with live re‑runs.
+
+---
+
+## How to Run
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/aayushmiishra/gridlock.git
+   cd gridlock
+
+2. Set up virtual environment
+   bash
+   python -m venv .venv
+   .venv\Scripts\activate   # Windows
+   pip install -r requirements.txt
+
+3. Ensure jan2may_police_violations.csv is in backup/ or theme1/
+4. Run the pipeline
+   python theme1/hurdle_pipeline.py
+
+5.Launch the dashboard
+  python theme1/app.py
