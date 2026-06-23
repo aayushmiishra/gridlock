@@ -247,11 +247,11 @@ We built a **Gradio** dashboard to visualise:
 ## Repository Structure
 gridlock/
 ├── theme1/
-│   ├── feature_engineering.py     # Feature creation and preprocessing
-│   ├── hurdle_pipeline.py         # Full pipeline orchestration
-│   ├── hotspot_detection.py       # H3 aggregation and ranking
-│   ├── app.py                     # Interactive Gradio dashboard
-│   ├── parse.py                   # Data parsing utilities
+│   ├── feature_engineering.py    
+│   ├── hurdle_pipeline.py         
+│   ├── hotspot_detection.py       
+│   ├── app.py                     
+│   ├── parse.py                   
 │   ├── pyproject.toml             # Dependency configurations
 │   ├── images/                    # Screenshots for README
 │   └── *.ipynb                    # Jupyter notebooks (hurdle_pipeline.ipynb, eda.ipynb)
@@ -261,6 +261,24 @@ gridlock/
 
 
 ---
+
+
+```
+gridlock/
+├── theme1/
+│   ├── feature_engineering.py    
+│   ├── hurdle_pipeline.py         
+│   ├── hotspot_detection.py       
+│   ├── app.py                     
+│   ├── parse.py                   
+│   ├── pyproject.toml             # Dependency configurations
+│   ├── images/                    # Screenshots for README
+│   └── *.ipynb          # Data preprocessing helpers
+├── .gitignore                     # Excludes .venv/, backup/, *.csv, catboost_info/
+└── README.md  
+```
+
+
 
 ## Key Takeaways
 
