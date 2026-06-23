@@ -271,10 +271,10 @@ gridlock/
 │   ├── hotspot_detection.py       
 │   ├── app.py                     
 │   ├── parse.py                   
-│   ├── pyproject.toml             # Dependency configurations
-│   ├── images/                    # Screenshots for README
-│   └── *.ipynb          # Data preprocessing helpers
-├── .gitignore                     # Excludes .venv/, backup/, *.csv, catboost_info/
+│   ├── pyproject.toml            
+│   ├── images/                   
+│   └── *.ipynb          
+├── .gitignore           
 └── README.md  
 ```
 
