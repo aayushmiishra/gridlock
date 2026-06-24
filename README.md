@@ -7,7 +7,7 @@ An AI-driven enforcement prioritization system that predicts traffic violation h
 
 ---
 
-## ⚡ Quick Start & Run Instructions
+## Quick Start & Run Instructions
 
 Follow these steps to set up and run the project locally.
 
